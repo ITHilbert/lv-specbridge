@@ -14,7 +14,7 @@ Anforderung an das Agent-Dashboard (`dashboard.lan`, Projekt `~/projekte/it-hilb
 ## Neuer Task-Typ „Spec-Anpassung“
 <!-- spec-action: dashboard.spec-anpassung.typ -->
 
-- `TaskTyp::SpecAnpassung`, Wert `spec_anpassung`, Bezeichnung „Spec-Anpassung“, Kurzbeschreibung „Änderung an einer Seiten-Spec aus SpecBridge – Spec übernehmen und umsetzen“.
+- `TaskTyp::SpecAnpassung`, Wert `spec_anpassung`, Bezeichnung „Spec-Anpassung“, Kurzbeschreibung „Änderung an einer Spec aus SpecBridge – Spec übernehmen und umsetzen“.
 - Ein Task dieses Typs hat immer genau einen Änderungsauftrag (Abschnitt unten). Der Agent braucht nur die Task-ID: `spec-aenderung-show-tool {task_id}` liefert, was sich geändert hat.
 - Angelegt wird der Typ nur über den Endpunkt für Änderungsaufträge. In Formularen und bei `task-update-type-tool` ist er nicht wählbar, weil ohne Auftrag nichts zu übernehmen wäre. Umgekehrt darf ein Agent einen Spec-Anpassungs-Task auf einen anderen Typ umstellen (z. B. `frage`); der Auftrag bleibt am Task.
 - Filter und Listen (`task-list-tool`, Web) kennen den Typ wie jeden anderen.
@@ -66,9 +66,9 @@ Liefert je Auftrag: Task-ID, Status, Spec-Pfad, Basis-ETag, ETag der neuen Fassu
 ## Akzeptanzkriterien
 
 - Angenommen ein Mensch legt im Web einen Task an, wenn er den Typ wählt, dann ist „Spec-Anpassung“ nicht in der Auswahl.
-- Angenommen Projekt 6 hat keinen offenen Auftrag für `kunden/edit.md`, wenn ein Änderungsauftrag eingereicht wird, dann entsteht ein Task vom Typ `spec_anpassung` auf `freigabe`, dessen Beschreibung mit „Auftrag Joerg, <Datum>:“ beginnt und den Diff enthält, und beide Fassungen sind über `spec-aenderung-show-tool` abrufbar.
-- Angenommen es gibt den ungeclaimten Auftrag #2601 für `kunden/edit.md`, wenn eine Einreichung mit `weiter_auf_task_id: 2601` kommt, dann wird #2601 ergänzt, die Basis bleibt die ursprüngliche, und es entsteht kein neuer Task.
+- Angenommen Projekt 6 hat keinen offenen Auftrag für `features/kunden/verwalten.md`, wenn ein Änderungsauftrag eingereicht wird, dann entsteht ein Task vom Typ `spec_anpassung` auf `freigabe`, dessen Beschreibung mit „Auftrag Joerg, <Datum>:“ beginnt und den Diff enthält, und beide Fassungen sind über `spec-aenderung-show-tool` abrufbar.
+- Angenommen es gibt den ungeclaimten Auftrag #2601 für `features/kunden/verwalten.md`, wenn eine Einreichung mit `weiter_auf_task_id: 2601` kommt, dann wird #2601 ergänzt, die Basis bleibt die ursprüngliche, und es entsteht kein neuer Task.
 - Angenommen #2601 ist `in_bearbeitung`, wenn eine weitere Änderung für dieselbe Spec kommt, dann entsteht ein neuer Task auf `wartet` mit Vorbedingung #2601.
 - Angenommen die neue Fassung ist 200 KB groß, wenn sie eingereicht wird, dann wird sie vollständig gespeichert, und die Task-Beschreibung bleibt unter 5000 Zeichen.
 - Angenommen `spec_pfad` lautet `../.env`, wenn eingereicht wird, dann lehnt das Dashboard mit 422 ab.
-- Angenommen zwei Aufträge sind offen, wenn die Erweiterung `GET …/spec-aenderungen?spec_pfad=kunden/edit.md&offen=1` abfragt, dann erhält sie beide mit Status.
+- Angenommen zwei Aufträge sind offen, wenn die Erweiterung `GET …/spec-aenderungen?spec_pfad=features/kunden/verwalten.md&offen=1` abfragt, dann erhält sie beide mit Status.

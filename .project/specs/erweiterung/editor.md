@@ -16,7 +16,8 @@ Im Modus „Bearbeiten“ wird die Spec direkt im Side-Panel geändert und über
 ## Abschnitt anlegen
 <!-- spec-action: erweiterung.editor.abschnitt-anlegen -->
 
-- Für eine nicht dokumentierte Aktion (ausgegrauter Tab) fügt der Editor unter „## Aktionen“ einen Abschnitt mit Überschrift (Beschriftung des Elements) und Marker ein. Fehlt „## Aktionen“, wird es am Ende angelegt.
+- Für eine nicht dokumentierte Aktion (ausgegrauter Tab) oder ein Element ohne Aktions-ID fügt der Editor einen Abschnitt mit Überschrift und Marker ein. Welche Spec, welche Überschrift und welche ID, fragt der Dialog aus dem [Inspektionsmodus](inspektionsmodus.md#abschnitt-anlegen).
+- Der Abschnitt landet unter „## Aktionen“. Fehlt diese Überschrift, wird sie vor „## Akzeptanzkriterien“ angelegt, sonst am Ende.
 - Der Abschnitt ist danach ungespeichert, bis der Entwickler speichert.
 
 ## Speichern

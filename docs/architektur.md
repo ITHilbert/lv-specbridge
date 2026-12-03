@@ -91,23 +91,24 @@ Fehlercodes: `invalid_path` (422), `spec_not_found` (404), `spec_conflict` (409)
 9. **Integration packages_dev:** Demo-Routen `/specbridge-demo/kunden…` mit Blade- und Vue-Elementen sowie Demo-Specs; E2E-Test mit Playwright und geladener Erweiterung.
 10. **Doku:** README in beiden Repos, `docs/` im Package (Architektur, Installation, Konfiguration, API, Beispiele, Inspektor, Sicherheit, Tests).
 
-## Ebenen
+## Spec-Arten
 
-Ebene und Modul leitet das Package nur aus dem Pfad ab (`global/…`, `<modul>/_*.md`, sonst Seite; Modul = erster Ordner). Kein zusätzlicher Index nötig.
+Die Art leitet das Package nur aus dem ersten Ordner ab (`global/` → global, `domain/` → domain, `features/` → feature, sonst feature mit `outside: true`). Verweise sind normale relative Markdown-Links; ausgewertet wird nur die Stufe Feature → Domain. Kein zusätzlicher Index nötig. Hintergrund: [Spec-Format](../.project/specs/spec-format.md#spec-arten); die frühere Gliederung Global/Modul/Seite ist mit dem Nachtrag vom 03.12.2026 ersetzt.
 
-## Verbindlicher API-Vertrag (Stand Umsetzung 2026-12-03)
+## Verbindlicher API-Vertrag (Version 2, Spec-Stand 2026-12-03, noch umzusetzen)
 
 Package (`/_specbridge`, Header `X-SpecBridge: 1`, `Accept: application/json`, optional `Authorization: Bearer`, Anfragen mit `credentials: 'include'`):
 
-- `GET /status` → `{name, api_version: 1, package_version, specs_path, specs_dir_exists, token_required, working_copy: "none"|"storage", working_copy_synced_at: ISO|null, working_copy_changed: int}`
-- `GET /resolve?url=…&method=GET` → `{route: {name, uri, methods, is_fallback, controller}, spec: {path, exists, source: "route"|"file"}|null, reason: "mapped"|"no_mapping"|"invalid_mapping", message, module: {name, specs: [{path, title, exists}]}|null, global: [{path, title}]}`
-- `GET /specs` → `{specs: [{path, title, status, level: "global"|"modul"|"seite", module, actions: [Action]}]}`
-- `GET /spec?path=…` → `Spec = {path, title, status: "ungeprueft"|null, level, module, content, etag, modified_at, html, headings: [{id, level, text, line, actions}], actions: [Action]}`; `Action = {id, path, heading_id, heading, line}`
+- `GET /status` → `{name, api_version: 2, package_version, specs_path, specs_dir_exists, token_required, working_copy: "none"|"storage", working_copy_synced_at: ISO|null, working_copy_changed: int}`
+- `GET /resolve?url=…&method=GET` → `{route: {name, uri, methods, is_fallback, controller}, spec: {path, exists, source: "route"|"file"}|null, reason: "mapped"|"no_mapping"|"invalid_mapping", message, domains: [{path, title, exists}], global: [{path, title}]}`
+- `GET /specs` → `{specs: [{path, title, status, kind: "global"|"domain"|"feature", outside, actions: [Action]}]}`
+- `GET /spec?path=…` → `Spec = {path, title, status: "ungeprueft"|null, kind, outside, links: [{path, exists, line}], content, etag, modified_at, html, headings: [{id, level, text, line, actions}], actions: [Action]}`; `Action = {id, path, heading_id, heading, line}`
 - `PUT /spec` `{path, content, base_etag}` → `Spec` | 409 `spec_conflict` mit `details: {path, content, etag, modified_at}`
 - `POST /template` `{path?, title?, route?, actions?: [{id, label}]}` → `{content, suggested_path, skipped_actions: [{id, path}]}`
 - `POST /spec` `{path, content?, title?, route?, actions?, map_route?: bool}` → 201 `Spec + {skipped_actions, mapped}` | 409 `spec_exists`
 - `POST /preview` `{content}` → `{html, headings, actions, status}`
 - `GET /actions/{id}?spec=…` → `{id, path, heading_id, heading, line, ambiguous, candidates: [Action]}` | 404 `action_not_found`
+- `GET /actions?ids=a,b,…` (höchstens 200) → `{actions: {"a": Action|null, "b": Action|null}}`
 - Fehler: `{error: {code, message, details?}}`
 
 Dashboard (neu, noch zu bauen; Basis `https://dashboard.lan/api/v1/agent-dashboard`, `Authorization: Bearer <token>`):

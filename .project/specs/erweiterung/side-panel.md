@@ -1,20 +1,20 @@
 # Side-Panel
 
-Das Side-Panel zeigt die Spec der aktuell geöffneten Seite. Es öffnet sich per Klick auf das Erweiterungssymbol und folgt dem aktiven Tab des Fensters.
+Das Side-Panel zeigt die Feature-Spec der aktuell geöffneten Seite, die Domain-Objekte, mit denen sie arbeitet, und die globalen Konventionen. Es öffnet sich per Klick auf das Erweiterungssymbol und folgt dem aktiven Tab des Fensters.
 
 ## Aufbau
 
 ```
 ┌──────────────────────────────────────────┐
 │ Kunden-App · customers.index             │  Projekt · Route
-│ customers/index.md               ⟳  ☰   │  Spec-Pfad · Neu laden · Alle Specs
+│ features/kunden/verwalten.md     ⟳  ☰   │  Spec-Pfad · Neu laden · Alle Specs
 │ [Lesen|Bearbeiten]  [🔍 Inspizieren] [💾] │  💾 = Speichern bzw. Auftrag senden
 ├──────────────────────────────────────────┤
 │ 2 offene Aufträge: #2601 · #2610   Diff  │  nur bei offenen Aufträgen
 ├──────────────────────────────────────────┤
-│ Global │ Modul: Kunden │ ▸Seite            │  Ebenen
+│ ▸Features │ Domain │ Global               │  Bereiche
 ├──────────────────────────────────────────┤
-│ Seite │ Kunde löschen │ Kunde anlegen │ … │  Tabs der Ebene
+│ Kunden verwalten │ Kunde löschen │ …     │  Tabs des Bereichs
 ├──────────────────────────────────────────┤
 │                                          │
 │   gerenderte Spec bzw. Editor            │
@@ -24,27 +24,26 @@ Das Side-Panel zeigt die Spec der aktuell geöffneten Seite. Es öffnet sich per
 └──────────────────────────────────────────┘
 ```
 
-## Ebenen
-<!-- spec-action: erweiterung.panel.ebenen -->
+## Bereiche
+<!-- spec-action: erweiterung.panel.bereiche -->
 
-Über den Tabs wählt der Entwickler die Ebene ([Spec-Format](../spec-format.md#ebenen)):
+Über den Tabs wählt der Entwickler den Bereich ([Spec-Format](../spec-format.md#spec-arten)):
 
-- **Global:** Tabs für jede Datei unter `global/` (Layout, Bedienung, Rollen, Begriffe, Sprache, Technik, Datenmodell …).
-- **Modul:** nur, wenn die Seite zu einem Modul gehört. Tabs „Modul“ (`_modul.md`), „Daten“ (`_daten.md`) und weitere `_*.md`. Fehlt `_modul.md`, zeigt die Ebene „Modul-Spec fehlt“ mit „Anlegen“.
-- **Seite:** wie unten beschrieben. Beim Laden einer Seite ist diese Ebene aktiv.
-- Jede Ebene zeigt Band, Editor und Aufträge genauso wie die Seite. Bearbeiten und Änderungsaufträge funktionieren auf allen Ebenen.
-- Der Inspektor wechselt automatisch in die Ebene, in der die angeklickte Aktion dokumentiert ist (z. B. Hauptmenü → Global/Layout).
+- **Features** (beim Laden aktiv): die der Route zugeordnete Feature-Spec, dazu jede weitere Feature-Spec, in der eine Aktion der Seite dokumentiert ist (gefunden über die `data-spec-action`-Attribute der Seite). Die zugeordnete steht zuerst.
+- **Domain:** ein Tab je Domain-Spec, die eine Feature-Spec des Bereichs im Abschnitt „Daten“ verlinkt. Verlinkte, aber fehlende Dateien erscheinen als „fehlt“ mit „Anlegen“.
+- **Global:** ein Tab je Datei unter `global/` (Layout, Bedienung, Begriffe, Sprache, Technik …).
+- Jeder Bereich zeigt Band, Editor und Aufträge genauso. Bearbeiten und Änderungsaufträge funktionieren in allen Bereichen.
+- Der Inspektor wechselt automatisch in den Bereich, in dem die angeklickte Aktion dokumentiert ist (z. B. Hauptmenü → Global/Layout).
 
-## Tabs je Aktion
+## Tabs
 <!-- spec-action: erweiterung.panel.tabs -->
 
-- Der erste Tab „Seite“ zeigt die ganze Spec.
-- Für jede Aktion der Spec (Abschnitt mit Aktionsmarker) gibt es einen eigenen Tab, benannt nach der Überschrift. Er zeigt nur diesen Abschnitt bis zur nächsten Überschrift gleicher oder höherer Ebene.
+- Im Bereich Features hat jede Feature-Spec einen Tab mit ihrem Titel, der die ganze Spec zeigt.
+- Für jede Aktion einer Feature-Spec (Abschnitt mit Aktionsmarker), deren Element auf der Seite vorkommt, gibt es einen eigenen Tab, benannt nach der Überschrift. Er zeigt nur diesen Abschnitt bis zur nächsten Überschrift gleicher oder höherer Ebene und nennt die Datei, wenn es nicht die zugeordnete Spec ist. Aktionen der zugeordneten Spec ohne Element auf der Seite (z. B. API-only) erscheinen ebenfalls.
 - Tabs von Aktionen, die ein offener Änderungsauftrag betrifft, tragen einen Punkt ([Änderungsaufträge](auftraege.md)).
-- Elemente der Seite mit `data-spec-action`, die in keiner Spec dokumentiert sind, erscheinen als ausgegraute Tabs „nicht dokumentiert“. Ein Klick bietet „Abschnitt anlegen“ an ([Editor](editor.md)).
-- Ist eine Aktion in einer anderen Spec dokumentiert, öffnet ihr Tab diesen Abschnitt und nennt die Datei.
+- Elemente der Seite mit `data-spec-action`, die in keiner Spec dokumentiert sind, erscheinen als ausgegraute Tabs „nicht dokumentiert“. Ein Klick bietet „Abschnitt anlegen“ an ([Inspektionsmodus](inspektionsmodus.md#abschnitt-anlegen)).
 - Der Inspektionsmodus aktiviert den Tab der angeklickten Aktion ([Inspektionsmodus](inspektionsmodus.md)).
-- Bei vielen Aktionen scrollen die Tabs horizontal, ein Menü listet alle.
+- Bei vielen Tabs scrollen sie horizontal, ein Menü listet alle.
 
 ## Anzeigen
 <!-- spec-action: erweiterung.panel.anzeigen -->
@@ -52,7 +51,7 @@ Das Side-Panel zeigt die Spec der aktuell geöffneten Seite. Es öffnet sich per
 - Das Panel ermittelt über `resolve` die Route und lädt die zugeordnete Spec.
 - Arbeitet die Instanz mit Arbeitskopie, steht unter dem Spec-Pfad „Arbeitskopie seit Update vom 03.12., 14:02“; weicht die Spec von der Quelle ab, zusätzlich „eigene Änderungen“.
 - Darstellung: Überschriften, Listen, Tabellen, Codeblöcke, Links. Das HTML kommt vom Package und wird zusätzlich über eine Allowlist bereinigt.
-- Links auf andere Specs öffnen diese im Panel; ein Zurück-Button führt zur Seiten-Spec. Externe Links öffnen in einem neuen Tab.
+- Links auf andere Specs öffnen diese im Panel; ein Zurück-Button führt zur zugeordneten Feature-Spec. Externe Links öffnen in einem neuen Tab.
 - „Alle Specs“ listet alle Specs des Projekts mit Titel; ein Klick öffnet die Spec im Panel.
 
 ## Seitenwechsel
@@ -74,7 +73,7 @@ Jede Meldung sagt, was los ist und was zu tun ist:
 | Keine Route zur URL | „Zu dieser URL gibt es keine Laravel-Route.“ | Alle Specs |
 | Route ohne Zuordnung | „Der Route `customers.index` ist keine Spec zugeordnet.“ mit Code-Beispiel `->spec('…')` | Spec anlegen |
 | Zuordnung ungültig | „Die Zuordnung `…` ist ungültig: …“ | – |
-| Datei fehlt | „Die Spec `customers/index.md` gibt es noch nicht.“ | Spec anlegen |
+| Datei fehlt | „Die Spec `features/kunden/verwalten.md` gibt es noch nicht.“ | Spec anlegen |
 | Anmeldung (z. B. Authelia) verlangt: Antwort ist HTML oder Weiterleitung statt JSON | „Bitte zuerst bei der App anmelden (z. B. Authelia).“ | App in neuem Tab öffnen |
 | Spec aus Bestandsaufnahme | Band „Bestandsaufnahme – noch nicht geprüft“ ([Bestandsaufnahme](../bestandsaufnahme.md)) | Als geprüft markieren |
 | Dashboard nicht erreichbar | „Aufträge nicht abrufbar.“ (im Band, Lesen und Bearbeiten gehen weiter) | Erneut versuchen |
@@ -82,9 +81,11 @@ Jede Meldung sagt, was los ist und was zu tun ist:
 
 ## Akzeptanzkriterien
 
-- Angenommen die Seite `kunden/liste.md` gehört zum Modul `kunden` mit `_modul.md` und `_daten.md`, wenn das Panel sie anzeigt, dann gibt es die Ebenen Global, Modul und Seite, und die Ebene Modul hat die Tabs „Modul“ und „Daten“.
-- Angenommen das Hauptmenü trägt `data-spec-action="global.menu"`, dokumentiert in `global/layout.md`, wenn der Entwickler es im Inspektor anklickt, dann wechselt das Panel zur Ebene Global und zeigt den Abschnitt.
-- Angenommen die Spec von `customers.index` enthält die Aktionen „Kunde löschen“ und „Kunde anlegen“, wenn das Panel sie anzeigt, dann gibt es die Tabs „Seite“, „Kunde löschen“ und „Kunde anlegen“.
+- Angenommen `customers.index` ist `features/kunden/verwalten.md` zugeordnet, und diese verlinkt im Abschnitt „Daten“ `domain/kunde.md`, wenn das Panel die Seite anzeigt, dann gibt es die Bereiche Features, Domain und Global, Features ist aktiv, und Domain hat den Tab „Kunde“.
+- Angenommen die Kundenliste enthält einen Button `data-spec-action="rechnungen.erstellen"`, dokumentiert in `features/rechnungen/stellen.md`, wenn das Panel die Seite anzeigt, dann hat der Bereich Features die Tabs „Kunden verwalten“ und „Rechnung stellen“, und der Tab der Aktion nennt `features/rechnungen/stellen.md`.
+- Angenommen das Hauptmenü trägt `data-spec-action="global.menu"`, dokumentiert in `global/layout.md`, wenn der Entwickler es im Inspektor anklickt, dann wechselt das Panel zum Bereich Global und zeigt den Abschnitt.
+- Angenommen die Feature-Spec von `customers.index` enthält die Aktionen „Kunde löschen“ und „Kunde anlegen“, wenn das Panel sie anzeigt, dann gibt es die Tabs „Kunden verwalten“, „Kunde löschen“ und „Kunde anlegen“.
+- Angenommen die Feature-Spec verlinkt `domain/vertrag.md`, die es nicht gibt, wenn das Panel sie anzeigt, dann zeigt der Bereich Domain „Vertrag – fehlt“ mit „Anlegen“.
 - Angenommen die Seite enthält einen Button mit `data-spec-action="customers.export"`, der nirgends dokumentiert ist, wenn das Panel die Spec anzeigt, dann erscheint ein ausgegrauter Tab „customers.export – nicht dokumentiert“.
 - Angenommen das Panel zeigt `/kunden/1/bearbeiten`, wenn der Entwickler per `wire:navigate` auf `/kunden` wechselt, dann zeigt das Panel ohne Zutun die Spec der Kundenliste.
 - Angenommen es gibt ungespeicherte Änderungen, wenn der Entwickler die Seite wechselt, dann bleibt die bearbeitete Spec sichtbar und das Banner erscheint.

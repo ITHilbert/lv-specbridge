@@ -2,20 +2,28 @@
 
 Regeln für den Aufbau jeder Spec-Datei, die SpecBridge verwaltet. Die [KI-Regel](ki-regel.md) verweist auf diese Datei.
 
-## Ebenen
+## Spec-Arten
 
-Specs beschreiben den **aktuellen Soll-Zustand** der Anwendung, wie ein Bauplan. Sie sind in vier Ebenen geordnet:
+Specs beschreiben den **aktuellen Soll-Zustand** der Anwendung, wie ein Bauplan. Es gibt drei Arten:
 
-| Ebene | Datei | Beschreibt |
+| Art | Ordner | Beschreibt |
 |---|---|---|
-| Global | `global/*.md` | was für die ganze App gilt |
-| Modul | `<modul>/_modul.md`, `<modul>/_daten.md` | Fachbereich: Zweck, Begriffe, Regeln, Abläufe, Datenmodell, gemeinsam für alle Seiten des Moduls |
-| Seite | `<modul>/<seite>.md` | was eine Seite zeigt und wie man sie bedient |
-| Aktion | Abschnitt mit Marker in einer Seiten-, Modul- oder Global-Spec | eine Teilfunktion, z. B. „Kunde löschen“ |
+| Global | `global/` | Konventionen für die ganze App: Layout, Bedienregeln (wo Buttons sitzen, wie Löschen bestätigt wird), Sprache, Begriffe, Tech-Stack |
+| Domain | `domain/` | Geschäftsobjekte: Felder und ihre Bedeutung, Zustände, Beziehungen |
+| Feature | `features/` | eine fachliche Funktion: was sie können muss, Regeln, Validierungen, Abläufe, Akzeptanzkriterien |
 
-Eine untere Ebene wiederholt nichts von oben, sondern verweist darauf. Gilt etwas auf einer Seite anders als im Modul oder global, steht die Abweichung ausdrücklich in der Seiten-Spec.
+Dazu kommt die **Aktion**: ein Abschnitt mit Marker in einer Feature- oder Global-Spec, z. B. „Kunde löschen“. Sie verbindet ein Bedienelement der Seite mit seiner Beschreibung.
 
-**Feature-Specs** (`.project/features/<feature>/spec.md`) sind keine Ebene, sondern Änderungsvorhaben („Umbauantrag“). Sie bleiben im Ablauf der Agents. Wer ein Feature abschließt, führt die betroffenen Global-, Modul- und Seiten-Specs nach; maßgeblich ist danach der Bauplan, nicht die Feature-Spec. Ein [Änderungsauftrag](erweiterung/auftraege.md) aus dem Panel setzt direkt am Bauplan an.
+Grundregeln:
+
+- **Nichts doppelt.** Eine Feature-Spec wiederholt keine Konvention aus `global/` und kein Feld aus `domain/`, sondern verlinkt darauf.
+- **Global = Konventionen ohne eigene Logik.** Alles mit eigenem Verhalten ist ein Feature, auch wenn es überall vorkommt (Anmeldung, Rechteprüfung, Mandantenwechsel). Rollen als Geschäftsobjekt stehen in `domain/`.
+- **Faustregel Feature oder Oberfläche:** Gilt eine Aussage auch ohne Oberfläche, also per API oder MCP, gehört sie in den fachlichen Teil des Features („Löschen nur nach Bestätigung, gesperrt bei offenen Rechnungen“). Wie etwas aussieht, regelt `global/` („Löschen-Button unten rechts, rot“).
+- **Keine View-Specs.** Den Aufbau einzelner Seiten beschreibt der Code (Blade, Vue). Weicht eine Seite von den globalen Konventionen ab oder ist sie aufwendig (Assistent, Dashboard mit Kacheln), bekommt ihr Feature einen Abschnitt `## Oberfläche`, der nur das Abweichende nennt.
+
+**Was ist ein Feature?** Eine fachliche Funktion mit eigenen Akzeptanzkriterien, die man benennen kann, z. B. „Kunden verwalten“, „Rechnung stellen“, „Anmelden“. Teilfunktionen wie Anlegen, Bearbeiten und Löschen sind Abschnitte darin. Wird ein Abschnitt zu groß, bekommt er eine eigene Datei (`features/kunden/loeschen.md`). Ein Feature entspricht meist einem UseCase oder einer Gruppe von UseCases; Web, API und MCP nutzen dasselbe Feature.
+
+**Abgrenzung zu Arbeitsaufträgen:** Feature-Specs unter `.project/specs/features/` sind dauerhaft und beschreiben, was gilt. Ein Arbeitsauftrag (Dashboard-Task) ändert sie; der Git-Diff zeigt, was neu ist. Die Arbeitsordner des Agent-Graphs unter `.project/features/<slug>/` sind keine Specs ([KI-Regel](ki-regel.md#ablauf-im-graph)).
 
 ## Ablage
 
@@ -23,62 +31,71 @@ Eine untere Ebene wiederholt nichts von oben, sondern verweist darauf. Gilt etwa
 .project/specs/
 ├── global/
 │   ├── layout.md          Layout, Navigation, Kopf, Fuß
-│   ├── bedienung.md       Bedienregeln (Löschen, Meldungen, Formulare, Tabellen)
-│   ├── rollen.md          Rollen und Rechte, Anmeldung, Mandanten
+│   ├── bedienung.md       Bedienregeln (Buttons, Löschen, Meldungen, Formulare, Tabellen)
 │   ├── begriffe.md        Glossar
 │   ├── sprache.md         Sprache, Ton, Übersetzungen
-│   ├── technik.md         Tech-Stack und Architektur
-│   └── datenmodell.md     Übersicht aller Module und ihrer Beziehungen
-├── kunden/                Modul, Name wie module/<modul> im Code
-│   ├── _modul.md          Modul-Spec
-│   ├── _daten.md          Datenmodell des Moduls
-│   ├── liste.md           Seiten-Spec
-│   └── bearbeiten.md      Seiten-Spec
-├── startseite.md          Seite ohne Modul
+│   └── technik.md         Tech-Stack und Architektur
+├── domain/
+│   ├── uebersicht.md      alle Geschäftsobjekte und ihre Beziehungen
+│   ├── kunde.md
+│   └── rolle.md
+├── features/
+│   ├── kunden/
+│   │   ├── verwalten.md   Kunden suchen, anlegen, bearbeiten, löschen
+│   │   └── import.md
+│   └── anmelden.md
 └── routes.json            Zuordnungen ohne Makro
 ```
 
 - Pfad konfigurierbar, Standard `.project/specs/`. `.project/` gehört immer zum Repo.
-- **Modul = erster Ordner** unter `.project/specs/` (außer `global`). Eine Seiten-Spec unter `kunden/` gehört zum Modul `kunden`; tiefere Unterordner bleiben im selben Modul. Seiten-Specs direkt unter `.project/specs/` haben kein Modul.
-- Dateien mit führendem `_` sind Modul-Ebene (`_modul.md`, `_daten.md`), alle anderen `.md` in einem Modulordner sind Seiten-Specs. Weitere `_*.md` sind erlaubt (z. B. `_ablaeufe.md`) und zählen zur Modul-Ebene.
-- Die globalen Dateien sind Empfehlung, nicht Pflicht. Weitere `global/*.md` sind erlaubt.
+- **Die Art ergibt sich aus dem ersten Ordner:** `global/`, `domain/`, `features/`. Unterordner (`features/kunden/`) gruppieren nur, sie haben keine eigene Bedeutung.
+- Dateien außerhalb dieser drei Ordner (außer `routes.json`) gehören nicht zur Struktur. Das Panel zeigt sie als Feature an, `specbridge:check` warnt.
+- Die Dateien in `global/` und `domain/` sind Empfehlung, nicht Pflicht. Weitere sind erlaubt.
 - Dateinamen: Kleinbuchstaben, Ziffern, `-`, `_`, Endung `.md`. Versteckte Dateien und Verzeichnisse (Name beginnt mit `.`) sind ausgeschlossen.
+
+### Verweise
+
+- Specs verweisen mit normalen Markdown-Links aufeinander, relativ zum Ort der Datei: `[Kunde](../../domain/kunde.md)`. Solche Links funktionieren auch auf GitHub.
+- Eine Feature-Spec verlinkt die Domain-Objekte, mit denen sie arbeitet, im Abschnitt `## Daten`. Das Panel zeigt diese Objekte im Bereich „Domain“ ([Side-Panel](erweiterung/side-panel.md)).
+- Links werden nur eine Stufe weit ausgewertet: vom Feature zur Domain. Weitere Verweise sind normale Links.
+- `specbridge:check` meldet Links auf Specs, die es nicht gibt.
 
 ### Eine Quelle je Thema
 
 - `global/technik.md` ist die Quelle für den Tech-Stack. Die `CLAUDE.md` des Projekts bindet sie per `@.project/specs/global/technik.md` ein, statt den Stack selbst zu führen.
 - `global/begriffe.md` ersetzt `.project/doku/13_Glossar.md`; die Doku verweist darauf.
-- Das **fachliche** Datenmodell steht in `_daten.md` und `global/datenmodell.md`. Technische Details (Spaltentypen, Indizes) stehen in den Migrationen bzw. der technischen Doku, die auf die Specs verweist.
+- Das **fachliche** Datenmodell steht in `domain/`. Technische Details (Spaltentypen, Indizes) stehen in den Migrationen bzw. der technischen Doku, die auf die Specs verweist.
 - Den Umzug bestehender Inhalte erledigt die [Bestandsaufnahme](bestandsaufnahme.md).
 
 ## Vorlagen
 
-### Seiten-Spec
+### Feature-Spec
 
-Jede neue Seiten-Spec entsteht aus dieser Vorlage ([Spec anlegen](erweiterung/spec-anlegen.md)):
+Jede neue Feature-Spec entsteht aus dieser Vorlage ([Spec anlegen](erweiterung/spec-anlegen.md)):
 
 ```markdown
-# Kunden bearbeiten
+# Kunden verwalten
 
 | Route | Methoden | URI | Controller |
 |---|---|---|---|
-| `customers.edit` | GET | `/kunden/{id}/bearbeiten` | `CustomerController@edit` |
+| `customers.index` | GET | `/kunden` | `CustomerController@index` |
 
 ## Zweck
-Wozu dient die Seite, wer nutzt sie?
+Was soll die Funktion leisten, wer nutzt sie?
 
-## Verhalten
-Was zeigt die Seite, wie läuft die Bedienung ab?
+## Daten
+- [Kunde](../../domain/kunde.md)
 
-## Felder und Inhalte
-Welche Felder aus [_daten.md](_daten.md) die Seite zeigt oder bearbeitet, und was hier abweicht.
+## Regeln
+Fachliche Regeln und Validierungen, die für alle Teilfunktionen gelten.
 
 ## Aktionen
 
-### Kunde speichern
-<!-- spec-action: customers.update -->
+### Kunde löschen
+<!-- spec-action: customers.delete -->
 
-- …
+- Löschen nur nach Bestätigung.
+- Gesperrt, solange offene Rechnungen bestehen.
 
 ## Akzeptanzkriterien
 - Angenommen …, wenn …, dann …
@@ -87,57 +104,45 @@ Welche Felder aus [_daten.md](_daten.md) die Seite zeigt oder bearbeitet, und wa
 ```
 
 - Die Routen-Tabelle ist eine Momentaufnahme beim Anlegen. Maßgeblich für die Zuordnung ist allein das Makro oder die Zuordnungsdatei ([Routenzuordnung](package/routenzuordnung.md)).
+- Optional `## Abläufe` (über mehrere Schritte oder Seiten) und `## Oberfläche` (nur Abweichungen von `global/`).
 - Abschnitte dürfen ergänzt, umbenannt oder weggelassen werden. Pflicht ist nur die Überschrift erster Ebene.
 
-### Modul-Spec (`_modul.md`)
+### Domain-Spec
 
 ```markdown
-# Kunden
+# Kunde
 
-## Zweck
-Wozu dient das Modul, wer nutzt es?
-
-## Begriffe
-Fachbegriffe des Moduls (ergänzend zu [global/begriffe.md](../global/begriffe.md)).
-
-## Regeln
-Fachliche Regeln, die für alle Seiten des Moduls gelten.
-
-## Abläufe
-Abläufe über mehrere Seiten (z. B. anlegen → prüfen → freigeben).
-
-## Seiten
-- [Kundenliste](liste.md)
-- [Kunde bearbeiten](bearbeiten.md)
-
-## Akzeptanzkriterien
-
-## Offene Punkte
-```
-
-### Datenmodell (`_daten.md`)
-
-```markdown
-# Kunden – Daten
-
-## Kunde
+## Felder
 | Feld | Pflicht | Bedeutung und Regeln |
 |---|---|---|
 | Name | ja | … |
 
-### Zustände
+## Zustände
 | Zustand | Bedeutung | Übergänge |
 |---|---|---|
 
-### Beziehungen
-- gehört zu einem Mandanten, hat viele Projekte ([Projekte](../projekte/_daten.md))
+## Beziehungen
+- gehört zu einem Mandanten, hat viele Projekte ([Projekt](projekt.md))
+
+## Offene Punkte
 ```
 
-Fachlich, nicht technisch: Was die Daten bedeuten und welche Regeln gelten, keine Spaltentypen.
+Fachlich, nicht technisch: was die Daten bedeuten und welche Regeln gelten, keine Spaltentypen.
+
+### Global-Spec
+
+```markdown
+# Bedienung
+
+## Regeln
+…
+
+## Offene Punkte
+```
 
 ## Aktionen
 
-Eine Aktion ist eine Teilfunktion einer Seite, eines Moduls oder der ganzen App (z. B. Hauptmenü in `global/layout.md`), auch wenn sie über eine eigene Route ohne View läuft (z. B. ein DELETE-Request, der zur Liste zurückleitet).
+Eine Aktion ist eine Teilfunktion, die ein Bedienelement auslöst, auch wenn sie über eine eigene Route ohne View läuft (z. B. ein DELETE-Request, der zur Liste zurückleitet). Sie steht in der Feature-Spec, zu der sie fachlich gehört. Aktionen ohne eigene Logik (Hauptmenü, Sprachwahl) stehen in `global/` (z. B. `global/layout.md`).
 
 - Jede Aktion steht in einem eigenen Abschnitt mit Überschrift (empfohlen: `###` unter `## Aktionen`).
 - Direkt unter der Überschrift steht auf einer eigenen Zeile der Aktionsmarker:
@@ -145,7 +150,8 @@ Eine Aktion ist eine Teilfunktion einer Seite, eines Moduls oder der ganzen App 
 - Der Marker gehört immer zur **nächsten vorausgehenden Überschrift**. Mehrere Marker in einem Abschnitt sind erlaubt, wenn der Abschnitt mehrere Aktionen beschreibt.
 - Die ID bleibt stabil, auch wenn die Überschrift umbenannt wird.
 - ID-Format: `A–Z a–z 0–9 _ . : -`, höchstens 128 Zeichen. Empfehlung: Routenname der Aktion, falls vorhanden (`customers.delete`), sonst `bereich.aktion`.
-- Jede ID darf im ganzen Projekt nur einmal vorkommen. Eine Aktion darf in einer anderen Spec dokumentiert sein als die Seite, auf der ihr Button liegt.
+- Jede ID darf im ganzen Projekt nur einmal vorkommen. Eine Seite darf Aktionen aus mehreren Features enthalten; das Panel findet sie über die ID.
+- Der Abschnitt beschreibt, was die Aktion können muss, nicht wo der Button sitzt. Das regelt `global/bedienung.md`, Abweichungen der Abschnitt `## Oberfläche`.
 - Marker in Codeblöcken zählen nicht (dienen nur als Beispiel).
 
 Im HTML der Anwendung verweist das Attribut `data-spec-action` auf die Aktion:
@@ -172,10 +178,14 @@ Die Blade-Direktive `@specAction` gibt das Attribut nur aus, wenn SpecBridge akt
 
 - Markdown nach GitHub-Standard: Überschriften, Listen, Tabellen, Codeblöcke, Links.
 - Roh-HTML wird nicht dargestellt (Kommentare wie Aktionsmarker bleiben in der Datei, erscheinen aber nicht in der Anzeige).
-- Links auf andere Specs (`[siehe](../kunden/liste.md)`) öffnen die verlinkte Spec im Side-Panel.
+- Links auf andere Specs (`[Kunde](../../domain/kunde.md)`) öffnen die verlinkte Spec im Side-Panel.
 
 ## Akzeptanzkriterien
 
+- Angenommen eine Spec liegt unter `domain/kunde.md`, wenn das Package sie liest, dann ist ihre Art `domain`; unter `features/kunden/verwalten.md` ist sie `feature`, unter `global/layout.md` `global`.
+- Angenommen eine Feature-Spec verlinkt im Abschnitt „Daten“ auf `domain/kunde.md`, wenn das Panel das Feature anzeigt, dann erscheint „Kunde“ im Bereich Domain.
+- Angenommen eine Spec liegt unter `kunden/_modul.md` (alte Struktur), wenn `specbridge:check` läuft, dann warnt der Befehl, dass die Datei außerhalb von `global/`, `domain/` und `features/` liegt.
+- Angenommen eine Feature-Spec verlinkt `../../domain/vertrag.md`, die es nicht gibt, wenn `specbridge:check` läuft, dann meldet der Befehl den kaputten Link mit Datei und Zeile.
 - Angenommen eine Spec enthält unter „### Kunde löschen“ den Marker `customers.delete`, wenn die Überschrift in „### Kunden entfernen“ umbenannt wird, dann findet der Inspektionsmodus den Abschnitt weiterhin über die ID.
 - Angenommen ein Marker steht in einem Codeblock, wenn die Spec ausgewertet wird, dann wird daraus keine Aktion.
 - Angenommen dieselbe ID steht in zwei Specs, wenn `php artisan specbridge:check` läuft, dann meldet der Befehl beide Fundstellen als Fehler.

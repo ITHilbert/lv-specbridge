@@ -1,23 +1,24 @@
 # Routenzuordnung
 
-Das Package ermittelt zu einer Seiten-URL die Laravel-Route und die ihr zugeordnete Spec. Die Zuordnung ist immer ausdrücklich angegeben und wird nicht aus Datei- oder URL-Namen erraten.
+Das Package ermittelt zu einer Seiten-URL die Laravel-Route und die ihr zugeordnete Feature-Spec ([Spec-Format](../spec-format.md#spec-arten)). Die Zuordnung ist immer ausdrücklich angegeben und wird nicht aus Datei- oder URL-Namen erraten.
 
 ## Zuordnung per Route-Makro
 
 ```php
 Route::get('/kunden', [CustomerController::class, 'index'])
     ->name('customers.index')
-    ->spec('customers/index.md');
+    ->spec('features/kunden/verwalten.md');
 
 Route::get('/kunden/{customer}/bearbeiten', [CustomerController::class, 'edit'])
     ->name('customers.edit')
-    ->spec('customers/edit.md');
+    ->spec('features/kunden/verwalten.md');
 ```
 
 - Der Pfad ist relativ zu `.project/specs/`.
 - Das Makro speichert den Pfad in den Metadaten der Route. Er wird weder zum Routenparameter noch zum Controller-Argument und übersteht `php artisan route:cache`.
   *Hintergrund:* Der Vorschlag `->defaults('spec', …)` scheidet aus. Defaults werden zu Routenparametern, landen in Controller-Argumenten namens `$spec` und kollidieren mit echten `{spec}`-Platzhaltern.
-- Mehrere Routen dürfen auf dieselbe Spec zeigen.
+- Mehrere Routen dürfen auf dieselbe Spec zeigen. Das ist der Normalfall: Liste, Bearbeiten und Löschen gehören meist zu einem Feature.
+- Zugeordnet werden Feature-Specs (`features/…`). Zeigt eine Zuordnung auf eine Global- oder Domain-Spec, funktioniert sie, aber `specbridge:check` warnt.
 - Das Makro ist immer verfügbar, auch wenn SpecBridge nicht aktiv ist. Voraussetzung: Das Package ist als `require` installiert ([Installation](installation.md)).
 
 ## Zuordnung per Zuordnungsdatei
@@ -28,8 +29,8 @@ Für Routen, deren Definition man nicht ändern kann (Fremdpakete wie `ithilbert
 
 ```json
 {
-    "customer.index": "customers/index.md",
-    "customer.edit": "customers/edit.md"
+    "customer.index": "features/kunden/verwalten.md",
+    "customer.edit": "features/kunden/verwalten.md"
 }
 ```
 
@@ -71,6 +72,9 @@ Ergebnisse:
 - Einträge in `routes.json` für Routen, die es nicht gibt (Warnung),
 - doppelte Aktions-IDs mit allen Fundstellen (Fehler),
 - Routen-Tabellen in Specs, deren Angaben nicht mehr zur Route passen (Warnung),
+- Specs außerhalb von `global/`, `domain/` und `features/`, z. B. Reste der alten Struktur wie `kunden/_modul.md` (Warnung),
+- Zuordnungen auf Global- oder Domain-Specs statt auf eine Feature-Spec (Warnung),
+- Links auf Specs, die es nicht gibt, mit Datei und Zeile (Warnung),
 - mit `--ungeprueft`: Specs mit `<!-- spec-status: ungeprueft -->` (Hinweis).
 
 Der Befehl endet bei Fehlern mit einem Exit-Code ungleich 0 und eignet sich damit für CI und Git-Hooks.
@@ -89,7 +93,7 @@ Siehe Abschnitt „Prüfbefehl“.
 
 ## Akzeptanzkriterien
 
-- Angenommen `customers.edit` hat `->spec('customers/edit.md')`, wenn `/kunden/123/bearbeiten` und `/kunden/456/bearbeiten` aufgelöst werden, dann liefern beide `customers/edit.md`.
+- Angenommen `customers.edit` hat `->spec('features/kunden/verwalten.md')`, wenn `/kunden/123/bearbeiten` und `/kunden/456/bearbeiten` aufgelöst werden, dann liefern beide `features/kunden/verwalten.md`.
 - Angenommen eine Route hat den Platzhalter `{spec}` und zusätzlich `->spec('a.md')`, wenn die Seite aufgerufen wird, dann erhält der Controller den echten Wert aus der URL.
 - Angenommen eine Route steht sowohl mit Makro als auch in `routes.json`, wenn sie aufgelöst wird, dann gilt das Makro.
 - Angenommen eine Route hat keine Zuordnung, wenn sie aufgelöst wird, dann antwortet das Package mit `no_mapping` und nennt den Routennamen.
