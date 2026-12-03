@@ -9,9 +9,13 @@ namespace ITHilbert\SpecBridge\Domain;
  */
 final readonly class SpecView
 {
+    /**
+     * @param  list<array{path: string, exists: bool, line: ?int}>  $links  Links auf andere Specs
+     */
     public function __construct(
         public SpecDocument $document,
         public RenderedSpec $rendered,
+        public array $links = [],
     ) {}
 
     /**
@@ -21,12 +25,13 @@ final readonly class SpecView
     {
         return [
             'path' => $this->document->path->value,
-            'level' => SpecLevel::of($this->document->path)->value,
-            'module' => SpecLevel::moduleOf($this->document->path),
+            'kind' => SpecKind::of($this->document->path)->value,
+            'outside' => SpecKind::isOutside($this->document->path),
             'title' => $this->rendered->title(),
             'content' => $this->document->content,
             'etag' => $this->document->etag,
             'modified_at' => $this->document->modifiedAtIso(),
+            'links' => $this->links,
             ...$this->rendered->toArray(),
         ];
     }

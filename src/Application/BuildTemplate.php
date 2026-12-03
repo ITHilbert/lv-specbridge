@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace ITHilbert\SpecBridge\Application;
 
 use ITHilbert\SpecBridge\Domain\SpecAction;
-use ITHilbert\SpecBridge\Domain\SpecLevel;
+use ITHilbert\SpecBridge\Domain\SpecKind;
 use ITHilbert\SpecBridge\Domain\SpecPath;
 use ITHilbert\SpecBridge\Domain\TemplateAction;
 use ITHilbert\SpecBridge\Domain\TemplateResult;
 use ITHilbert\SpecBridge\SpecBridgeConfig;
 
 /**
- * Erzeugt den Vorlagentext einer neuen Spec passend zu ihrer Ebene, ohne eine
+ * Erzeugt den Vorlagentext einer neuen Spec passend zu ihrer Art, ohne eine
  * Datei anzulegen (POST /template; Grundlage für POST /spec ohne Inhalt).
  */
 final class BuildTemplate
@@ -20,7 +20,6 @@ final class BuildTemplate
     public function __construct(
         private readonly SpecTemplates $templates,
         private readonly ResolveRouteSpec $resolver,
-        private readonly ListSpecs $listSpecs,
         private readonly FindAction $findAction,
         private readonly SpecBridgeConfig $config,
     ) {}
@@ -43,37 +42,13 @@ final class BuildTemplate
         [$actions, $skipped] = $this->withoutDocumented($actions, $specPath);
         $title = $title !== null && trim($title) !== '' ? $title : null;
 
-        $content = match (SpecLevel::of($specPath)) {
-            SpecLevel::Seite => $this->templates->page($title ?? $routeName ?? $this->templates->titleForPath($specPath), $match, $actions),
-            SpecLevel::Modul => $this->moduleLevel($specPath, $title),
-            SpecLevel::Global => $this->templates->generic($title ?? $this->templates->titleForPath($specPath)),
+        $content = match (SpecKind::of($specPath)) {
+            SpecKind::Feature => $this->templates->feature($title ?? $routeName ?? $this->templates->titleForPath($specPath), $specPath, $match, $actions),
+            SpecKind::Domain => $this->templates->domain($title ?? $this->templates->titleForPath($specPath)),
+            SpecKind::Global => $this->templates->global($title ?? $this->templates->titleForPath($specPath)),
         };
 
         return new TemplateResult($content, $specPath->value, $skipped);
-    }
-
-    private function moduleLevel(SpecPath $path, ?string $title): string
-    {
-        $name = basename($path->value);
-        $title ??= $this->templates->titleForPath($path);
-
-        if ($name === '_modul.md') {
-            $module = SpecLevel::moduleOf($path);
-            $pages = [];
-            foreach (($this->listSpecs)() as $entry) {
-                if (SpecLevel::moduleOf($entry['path']) === $module && SpecLevel::of($entry['path']) === SpecLevel::Seite) {
-                    $pages[] = ['path' => $entry['path']->value, 'title' => $entry['title']];
-                }
-            }
-
-            return $this->templates->module($title, $pages);
-        }
-
-        if ($name === '_daten.md') {
-            return $this->templates->data($title);
-        }
-
-        return $this->templates->generic($title);
     }
 
     /**

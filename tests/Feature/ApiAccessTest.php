@@ -23,7 +23,7 @@ final class ApiAccessTest extends TestCase
     {
         $this->apiGet('status')
             ->assertOk()
-            ->assertJsonPath('api_version', 1)
+            ->assertJsonPath('api_version', 2)
             ->assertJsonPath('working_copy', 'none')
             ->assertJsonPath('token_required', false)
             ->assertHeader('Cache-Control', 'no-store, private');

@@ -12,7 +12,9 @@ use League\CommonMark\Environment\Environment;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 use League\CommonMark\Extension\CommonMark\Node\Block\Heading;
 use League\CommonMark\Extension\CommonMark\Node\Block\HtmlBlock;
+use League\CommonMark\Extension\CommonMark\Node\Inline\Link;
 use League\CommonMark\Extension\GithubFlavoredMarkdownExtension;
+use League\CommonMark\Node\Block\AbstractBlock;
 use League\CommonMark\Node\Block\Document;
 use League\CommonMark\Node\Node;
 use League\CommonMark\Node\StringContainerInterface;
@@ -55,18 +57,19 @@ final class MarkdownAnalyzer
     {
         $document = (new MarkdownParser($this->environment))->parse($markdown);
 
-        [$headings, $actions, $status] = $this->collectStructure($document);
+        [$headings, $actions, $status, $links] = $this->collectStructure($document);
 
         $html = (new HtmlRenderer($this->environment))->renderDocument($document)->getContent();
 
-        return new RenderedSpec($html, $headings, $actions, $status);
+        return new RenderedSpec($html, $headings, $actions, $status, $links);
     }
 
     /**
-     * @return array{0: list<SpecHeading>, 1: list<SpecAction>, 2: ?string}
+     * @return array{0: list<SpecHeading>, 1: list<SpecAction>, 2: ?string, 3: list<array{url: string, line: ?int}>}
      */
     private function collectStructure(Document $document): array
     {
+        $links = [];
         /** @var list<array{node: Heading, id: string, text: string, actions: list<string>}> $headings */
         $headings = [];
         $actions = [];
@@ -80,6 +83,12 @@ final class MarkdownAnalyzer
             }
 
             $node = $event->getNode();
+
+            if ($node instanceof Link) {
+                $links[] = ['url' => $node->getUrl(), 'line' => $this->lineOf($node)];
+
+                continue;
+            }
 
             if ($node instanceof Heading) {
                 $headings[] = [
@@ -122,7 +131,21 @@ final class MarkdownAnalyzer
             $result[] = new SpecHeading($heading['id'], $node->getLevel(), $heading['text'], $node->getStartLine(), array_values(array_unique($heading['actions'])));
         }
 
-        return [$result, $actions, $status];
+        return [$result, $actions, $status, $links];
+    }
+
+    /**
+     * Inline-Knoten kennen ihre Zeile nicht; maßgeblich ist der umgebende Block.
+     */
+    private function lineOf(Node $node): ?int
+    {
+        for ($current = $node; $current !== null; $current = $current->parent()) {
+            if ($current instanceof AbstractBlock && $current->getStartLine() !== null) {
+                return $current->getStartLine();
+            }
+        }
+
+        return null;
     }
 
     private function plainText(Node $node): string

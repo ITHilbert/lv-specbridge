@@ -12,13 +12,34 @@ final readonly class RenderedSpec
     /**
      * @param  list<SpecHeading>  $headings
      * @param  list<SpecAction>  $actions
+     * @param  list<array{url: string, line: ?int}>  $links  alle Link-Ziele, unaufgelöst
      */
     public function __construct(
         public string $html,
         public array $headings,
         public array $actions,
         public ?string $status = null,
+        public array $links = [],
     ) {}
+
+    /**
+     * Links auf andere Specs, relativ zu $from aufgelöst, je Ziel einmal (erste Fundstelle).
+     *
+     * @param  list<string>  $extensions
+     * @return list<array{path: SpecPath, line: ?int}>
+     */
+    public function specLinks(SpecPath $from, array $extensions): array
+    {
+        $result = [];
+        foreach ($this->links as $link) {
+            $target = SpecLinkTarget::resolve($from, $link['url'], $extensions);
+            if ($target !== null && ! isset($result[$target->value])) {
+                $result[$target->value] = ['path' => $target, 'line' => $link['line']];
+            }
+        }
+
+        return array_values($result);
+    }
 
     public function title(): ?string
     {

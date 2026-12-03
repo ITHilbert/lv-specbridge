@@ -6,6 +6,7 @@ namespace ITHilbert\SpecBridge\Application;
 
 use ITHilbert\SpecBridge\Contracts\SpecStorage;
 use ITHilbert\SpecBridge\Domain\Exceptions\SpecBridgeException;
+use ITHilbert\SpecBridge\Domain\RenderedSpec;
 use ITHilbert\SpecBridge\Domain\SpecAction;
 use ITHilbert\SpecBridge\Domain\SpecPath;
 use ITHilbert\SpecBridge\Markdown\MarkdownAnalyzer;
@@ -22,7 +23,7 @@ final class ListSpecs
     ) {}
 
     /**
-     * @return list<array{path: SpecPath, title: ?string, status: ?string, actions: list<SpecAction>}>
+     * @return list<array{path: SpecPath, title: ?string, status: ?string, actions: list<SpecAction>, rendered: RenderedSpec}>
      */
     public function __invoke(): array
     {
@@ -40,6 +41,7 @@ final class ListSpecs
                 'title' => $rendered->title(),
                 'status' => $rendered->status,
                 'actions' => array_map(static fn (SpecAction $a): SpecAction => $a->withPath($path), $rendered->actions),
+                'rendered' => $rendered,
             ];
         }
 

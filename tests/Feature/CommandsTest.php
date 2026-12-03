@@ -12,7 +12,7 @@ final class CommandsTest extends TestCase
     protected function defineRoutes($router): void
     {
         /** @var Router $router */
-        $router->get('/kunden', fn () => 'x')->name('customers.index')->spec('kunden/liste.md');
+        $router->get('/kunden', fn () => 'x')->name('customers.index')->spec('features/kunden/liste.md');
         $router->get('/kunden/{id}', fn () => 'x')->name('customers.show');
         $router->get('/api/kunden', fn () => 'x')->name('api.customers');
         $router->post('/kunden', fn () => 'x')->name('customers.store');
@@ -20,7 +20,7 @@ final class CommandsTest extends TestCase
 
     public function test_check_is_green_for_a_consistent_project(): void
     {
-        $this->writeSpec('kunden/liste.md', "# Liste\n\n| Route | Methoden | URI | Controller |\n|---|---|---|---|\n| `customers.index` | GET | `/kunden` | `Closure` |\n");
+        $this->writeSpec('features/kunden/liste.md', "# Liste\n\n| Route | Methoden | URI | Controller |\n|---|---|---|---|\n| `customers.index` | GET | `/kunden` | `Closure` |\n");
 
         $this->artisan('specbridge:check')->assertSuccessful();
     }
@@ -32,7 +32,7 @@ final class CommandsTest extends TestCase
         $this->writeSpec('routes.json', '{"gibt.es.nicht": "x.md"}');
 
         $this->artisan('specbridge:check')
-            ->expectsOutputToContain('kunden/liste.md')
+            ->expectsOutputToContain('features/kunden/liste.md')
             ->expectsOutputToContain('mehrfach vergeben')
             ->expectsOutputToContain('gibt.es.nicht')
             ->assertFailed();
@@ -40,7 +40,7 @@ final class CommandsTest extends TestCase
 
     public function test_check_warns_about_stale_route_tables_and_lists_unreviewed(): void
     {
-        $this->writeSpec('kunden/liste.md', "<!-- spec-status: ungeprueft -->\n# Liste\n\n| Route | Methoden | URI | Controller |\n|---|---|---|---|\n| `customers.index` | GET | `/customers` | `Closure` |\n");
+        $this->writeSpec('features/kunden/liste.md', "<!-- spec-status: ungeprueft -->\n# Liste\n\n| Route | Methoden | URI | Controller |\n|---|---|---|---|\n| `customers.index` | GET | `/customers` | `Closure` |\n");
 
         $this->artisan('specbridge:check --ungeprueft')
             ->expectsOutputToContain('/customers')
@@ -48,9 +48,24 @@ final class CommandsTest extends TestCase
             ->assertSuccessful();
     }
 
+    public function test_check_warns_about_old_structure_broken_links_and_non_feature_mappings(): void
+    {
+        $this->writeSpec('features/kunden/liste.md', "# Liste\n\n## Daten\n- [Kunde](../../domain/kunde.md)\n- [Vertrag](../../domain/vertrag.md)\n");
+        $this->writeSpec('domain/kunde.md', "# Kunde\n");
+        $this->writeSpec('kunden/_modul.md', "# Alt\n");
+        $this->writeSpec('routes.json', '{"customers.show": "domain/kunde.md"}');
+
+        $this->artisan('specbridge:check')
+            // Je Tabellenzeile nur eine Erwartung (eine Zeile erfüllt nur eine).
+            ->expectsOutputToContain('kunden/_modul.md           | Liegt außerhalb von global/, domain/ und features/')
+            ->expectsOutputToContain('features/kunden/liste.md:5 | Link auf „domain/vertrag.md“')
+            ->expectsOutputToContain('Zugeordnet ist die domain-Spec „domain/kunde.md“')
+            ->assertSuccessful();
+    }
+
     public function test_check_reports_broken_routes_json(): void
     {
-        $this->writeSpec('kunden/liste.md', "# Liste\n");
+        $this->writeSpec('features/kunden/liste.md', "# Liste\n");
         $this->writeSpec('routes.json', '{kaputt');
 
         $this->artisan('specbridge:check')->expectsOutputToContain('kein gültiges JSON')->assertFailed();
@@ -58,7 +73,7 @@ final class CommandsTest extends TestCase
 
     public function test_routes_lists_pages_only(): void
     {
-        $this->writeSpec('kunden/liste.md', "# Liste\n");
+        $this->writeSpec('features/kunden/liste.md', "# Liste\n");
 
         $this->artisan('specbridge:routes --missing --json')
             ->expectsOutputToContain('customers.show')

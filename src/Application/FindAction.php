@@ -47,6 +47,32 @@ final class FindAction
     }
 
     /**
+     * Mehrere IDs auf einmal (alle Aktionen einer Seite): je ID die Fundstelle
+     * nach denselben Regeln wie __invoke, oder null.
+     *
+     * @param  list<string>  $ids
+     * @return array<string, ?SpecAction>
+     */
+    public function many(array $ids, ?SpecPath $preferred = null): array
+    {
+        $index = $this->index();
+        $result = [];
+        foreach ($ids as $id) {
+            $candidates = $index[$id] ?? [];
+            $chosen = $candidates[0] ?? null;
+            foreach ($candidates as $candidate) {
+                if ($preferred !== null && $candidate->path !== null && $candidate->path->equals($preferred)) {
+                    $chosen = $candidate;
+                    break;
+                }
+            }
+            $result[$id] = $chosen;
+        }
+
+        return $result;
+    }
+
+    /**
      * @return array<string, list<SpecAction>> Aktions-ID => Fundstellen
      */
     public function index(): array

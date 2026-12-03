@@ -7,7 +7,6 @@ namespace ITHilbert\SpecBridge\Application;
 use ITHilbert\SpecBridge\Contracts\SpecStorage;
 use ITHilbert\SpecBridge\Domain\SpecPath;
 use ITHilbert\SpecBridge\Domain\SpecView;
-use ITHilbert\SpecBridge\Markdown\MarkdownAnalyzer;
 
 /**
  * Speichert eine bestehende Spec – nur, wenn sie seit dem Laden (base_etag)
@@ -17,7 +16,7 @@ final class SaveSpec
 {
     public function __construct(
         private readonly SpecStorage $storage,
-        private readonly MarkdownAnalyzer $analyzer,
+        private readonly MakeSpecView $makeView,
         private readonly ContentGuard $guard,
     ) {}
 
@@ -27,6 +26,6 @@ final class SaveSpec
 
         $document = $this->storage->update($path, $content, $baseEtag);
 
-        return new SpecView($document, $this->analyzer->analyze($document->content));
+        return ($this->makeView)($document);
     }
 }

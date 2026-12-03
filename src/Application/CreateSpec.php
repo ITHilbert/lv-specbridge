@@ -8,20 +8,18 @@ use ITHilbert\SpecBridge\Contracts\RouteMap;
 use ITHilbert\SpecBridge\Contracts\SpecStorage;
 use ITHilbert\SpecBridge\Domain\CreatedSpec;
 use ITHilbert\SpecBridge\Domain\SpecPath;
-use ITHilbert\SpecBridge\Domain\SpecView;
 use ITHilbert\SpecBridge\Domain\TemplateAction;
-use ITHilbert\SpecBridge\Markdown\MarkdownAnalyzer;
 
 /**
  * Legt eine neue Spec an – mit mitgeschicktem Inhalt oder aus der Vorlage
- * ihrer Ebene. Bestehende Dateien werden nie überschrieben. Auf Wunsch wird
+ * ihrer Art. Bestehende Dateien werden nie überschrieben. Auf Wunsch wird
  * die Route in routes.json eingetragen, sofern sie noch keine Zuordnung hat.
  */
 final class CreateSpec
 {
     public function __construct(
         private readonly SpecStorage $storage,
-        private readonly MarkdownAnalyzer $analyzer,
+        private readonly MakeSpecView $makeView,
         private readonly ContentGuard $guard,
         private readonly BuildTemplate $buildTemplate,
         private readonly ResolveRouteSpec $resolver,
@@ -50,7 +48,7 @@ final class CreateSpec
         $document = $this->storage->create($path, $content);
 
         return new CreatedSpec(
-            new SpecView($document, $this->analyzer->analyze($document->content)),
+            ($this->makeView)($document),
             $skipped,
             $mapRoute && $routeName !== null && $this->mapRoute($routeName, $path),
         );

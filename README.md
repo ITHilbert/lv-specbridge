@@ -66,14 +66,15 @@ SPECBRIDGE_ENVIRONMENTS=local,staging    # APP_ENV der Instanz ausdrücklich erl
 
 ```
 .project/specs/
-├── global/            gilt für die ganze App (layout.md, bedienung.md, rollen.md, begriffe.md, sprache.md, technik.md, datenmodell.md)
-├── kunden/            Modul
-│   ├── _modul.md      Modul-Spec
-│   ├── _daten.md      fachliches Datenmodell
-│   ├── liste.md       Seiten-Spec
-│   └── bearbeiten.md  Seiten-Spec
-└── routes.json        Zuordnungen ohne Makro
+├── global/              Konventionen ohne eigene Logik (layout.md, bedienung.md, begriffe.md, sprache.md, technik.md)
+├── domain/              Geschäftsobjekte (kunde.md, uebersicht.md)
+├── features/            fachliche Funktionen, Routen werden ihnen zugeordnet
+│   └── kunden/
+│       └── verwalten.md Kunden suchen, anlegen, bearbeiten, löschen
+└── routes.json          Zuordnungen ohne Makro
 ```
+
+Die Art einer Spec ergibt sich aus dem ersten Ordner. Es gibt keine View- oder Seiten-Specs: den Seitenaufbau beschreibt der Code, Abweichungen von `global/` stehen im Abschnitt `## Oberfläche` des Features. Eine Feature-Spec verlinkt ihre Domain-Objekte im Abschnitt `## Daten`; das Panel zeigt sie im Bereich „Domain“.
 
 Format, Vorlagen und Aktionsmarker: [.project/specs/spec-format.md](.project/specs/spec-format.md).
 
@@ -82,18 +83,18 @@ Format, Vorlagen und Aktionsmarker: [.project/specs/spec-format.md](.project/spe
 ```php
 Route::get('/kunden', [CustomerController::class, 'index'])
     ->name('customers.index')
-    ->spec('kunden/liste.md');
+    ->spec('features/kunden/verwalten.md');
 
 Route::get('/kunden/{customer}/bearbeiten', [CustomerController::class, 'edit'])
     ->name('customers.edit')
-    ->spec('kunden/bearbeiten.md');   // /kunden/1/… und /kunden/2/… → dieselbe Spec
+    ->spec('features/kunden/verwalten.md');   // mehrere Routen, ein Feature
 ```
 
 Für Routen aus Fremdpaketen oder ohne Makro – `.project/specs/routes.json`:
 
 ```json
 {
-    "customer.index": "kunden/liste.md"
+    "customer.index": "features/kunden/verwalten.md"
 }
 ```
 

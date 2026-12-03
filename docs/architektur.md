@@ -51,22 +51,7 @@ Chrome-Tab (Laravel-App)            Side-Panel (Erweiterung)              Larave
 
 ## REST-API (Präfix `/_specbridge`, nur JSON)
 
-Alle Anfragen brauchen den Header `X-SpecBridge: 1`. Fehlerformat: `{"error": {"code": "...", "message": "...", "details": {...}}}`.
-
-| Methode + Pfad | Zweck | Antwort |
-|---|---|---|
-| `GET /status` | Erkennung und Version | `{name, api_version: 1, package_version, specs_path, token_required}` |
-| `GET /resolve?url=…&method=GET` | Tab-URL → Route → Spec | `{route: {name, uri, methods, is_fallback}, spec: {path, exists, source: "route"/"config"}\|null, reason}` |
-| `GET /specs` | alle Spec-Dateien | `{specs: [{path, title, actions: [...]}]}` |
-| `GET /spec?path=…` | Spec lesen | `{path, content, etag, html, headings: [{id, level, text, actions}], actions: [{id, heading_id, line}], modified_at}` |
-| `PUT /spec` | Speichern | Body `{path, content, base_etag}` → 200 `{path, etag, html, ...}` / 409 `spec_conflict` mit `details: {content, etag}` |
-| `POST /spec` | Anlegen | Body `{path, content?, title?, route?, actions?: [{id, label}], map_route?}` → 201 `{…, skipped_actions, mapped}` / 409 `spec_exists` |
-| `POST /preview` | Markdown rendern | Body `{content}` → `{html, headings, actions}` |
-| `GET /actions/{id}?spec=…` | Aktion finden | `{id, path, heading_id, line, ambiguous, candidates: [...]}` / 404 `action_not_found` |
-
-Fehlercodes: `invalid_path` (422), `spec_not_found` (404), `spec_conflict` (409), `spec_exists` (409), `route_not_found` (404), `action_not_found` (404), `content_too_large` (413), `validation_failed` (422), `missing_header` (400), `origin_forbidden` (403), `unauthorized` (401), `storage_error` (500).
-
-`resolve` antwortet auch bei Routen ohne Spec mit 200 (`spec: null`, `reason: "no_mapping"` bzw. `"invalid_mapping"`), damit die Erweiterung gezielt Hilfe anzeigen kann.
+Alle Anfragen brauchen den Header `X-SpecBridge: 1`. Fehlerformat: `{"error": {"code": "...", "message": "...", "details": {...}}}`. Die vollständigen Antworten stehen im [verbindlichen API-Vertrag](#verbindlicher-api-vertrag-version-2-spec-stand-2026-12-03) unten.
 
 ## Offene Fragen und Risiken
 
@@ -95,7 +80,7 @@ Fehlercodes: `invalid_path` (422), `spec_not_found` (404), `spec_conflict` (409)
 
 Die Art leitet das Package nur aus dem ersten Ordner ab (`global/` → global, `domain/` → domain, `features/` → feature, sonst feature mit `outside: true`). Verweise sind normale relative Markdown-Links; ausgewertet wird nur die Stufe Feature → Domain. Kein zusätzlicher Index nötig. Hintergrund: [Spec-Format](../.project/specs/spec-format.md#spec-arten); die frühere Gliederung Global/Modul/Seite ist mit dem Nachtrag vom 03.12.2026 ersetzt.
 
-## Verbindlicher API-Vertrag (Version 2, Spec-Stand 2026-12-03, noch umzusetzen)
+## Verbindlicher API-Vertrag (Version 2, Spec-Stand 2026-12-03)
 
 Package (`/_specbridge`, Header `X-SpecBridge: 1`, `Accept: application/json`, optional `Authorization: Bearer`, Anfragen mit `credentials: 'include'`):
 

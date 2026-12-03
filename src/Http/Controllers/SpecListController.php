@@ -7,7 +7,7 @@ namespace ITHilbert\SpecBridge\Http\Controllers;
 use Illuminate\Http\JsonResponse;
 use ITHilbert\SpecBridge\Application\ListSpecs;
 use ITHilbert\SpecBridge\Domain\SpecAction;
-use ITHilbert\SpecBridge\Domain\SpecLevel;
+use ITHilbert\SpecBridge\Domain\SpecKind;
 
 final class SpecListController
 {
@@ -17,8 +17,8 @@ final class SpecListController
             'path' => $entry['path']->value,
             'title' => $entry['title'],
             'status' => $entry['status'],
-            'level' => SpecLevel::of($entry['path'])->value,
-            'module' => SpecLevel::moduleOf($entry['path']),
+            'kind' => SpecKind::of($entry['path'])->value,
+            'outside' => SpecKind::isOutside($entry['path']),
             'actions' => array_map(static fn (SpecAction $a): array => $a->toArray(), $entry['actions']),
         ], $list());
 

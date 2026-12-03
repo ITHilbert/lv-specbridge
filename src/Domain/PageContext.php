@@ -7,12 +7,12 @@ namespace ITHilbert\SpecBridge\Domain;
 final readonly class PageContext
 {
     /**
-     * @param  array{name: string, specs: list<array{path: string, title: ?string, exists: bool}>}|null  $module
+     * @param  list<array{path: string, title: ?string, exists: bool}>  $domains  von der Feature-Spec verlinkte Domain-Specs
      * @param  list<array{path: string, title: ?string}>  $global
      */
     public function __construct(
         public RouteSpecMatch $match,
-        public ?array $module,
+        public array $domains,
         public array $global,
     ) {}
 
@@ -23,7 +23,7 @@ final readonly class PageContext
     {
         return [
             ...$this->match->toArray(),
-            'module' => $this->module,
+            'domains' => $this->domains,
             'global' => $this->global,
         ];
     }

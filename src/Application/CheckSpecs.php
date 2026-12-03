@@ -13,12 +13,16 @@ use ITHilbert\SpecBridge\Domain\FindingLevel;
 use ITHilbert\SpecBridge\Domain\ResolveReason;
 use ITHilbert\SpecBridge\Domain\RouteSpecMatch;
 use ITHilbert\SpecBridge\Domain\SpecAction;
+use ITHilbert\SpecBridge\Domain\SpecKind;
+use ITHilbert\SpecBridge\Domain\SpecPath;
 use ITHilbert\SpecBridge\SpecBridgeConfig;
 
 /**
  * Konsistenzprüfung für specbridge:check: ungültige oder ins Leere zeigende
- * Zuordnungen, Einträge in routes.json für unbekannte Routen, doppelte
- * Aktions-IDs, veraltete Routen-Tabellen und – auf Wunsch – ungeprüfte Specs.
+ * Zuordnungen, Zuordnungen auf Nicht-Feature-Specs, Einträge in routes.json für
+ * unbekannte Routen, doppelte Aktions-IDs, veraltete Routen-Tabellen, Specs
+ * außerhalb von global/, domain/ und features/, kaputte Links und – auf
+ * Wunsch – ungeprüfte Specs.
  */
 final class CheckSpecs
 {
@@ -61,6 +65,10 @@ final class CheckSpecs
             } elseif ($match->reason === ResolveReason::Mapped && ! $match->specExists) {
                 $findings[] = new CheckFinding(FindingLevel::Error, $label, "Datei „{$match->specPath}“ fehlt.");
             } elseif ($match->reason === ResolveReason::Mapped) {
+                $kind = $this->kindOf((string) $match->specPath);
+                if ($kind !== null && $kind !== SpecKind::Feature) {
+                    $findings[] = new CheckFinding(FindingLevel::Warning, $label, "Zugeordnet ist die {$kind->value}-Spec „{$match->specPath}“; Routen gehören zu einer Feature-Spec unter features/.");
+                }
                 $stale = $this->staleRouteTable($match);
                 if ($stale !== null) {
                     $findings[] = new CheckFinding(FindingLevel::Warning, $label, $stale);
@@ -84,15 +92,33 @@ final class CheckSpecs
             }
         }
 
-        if ($includeUnreviewed) {
-            foreach (($this->listSpecs)() as $entry) {
-                if ($entry['status'] === 'ungeprueft') {
-                    $findings[] = new CheckFinding(FindingLevel::Notice, $entry['path']->value, 'Bestandsaufnahme, noch nicht geprüft.');
+        $extensions = $this->config->extensions();
+        foreach (($this->listSpecs)() as $entry) {
+            $path = $entry['path'];
+
+            if (SpecKind::isOutside($path)) {
+                $findings[] = new CheckFinding(FindingLevel::Warning, $path->value, 'Liegt außerhalb von global/, domain/ und features/ (alte Struktur?). Bitte einordnen, siehe spec-format.md.');
+            }
+
+            foreach ($entry['rendered']->specLinks($path, $extensions) as $link) {
+                if (! $this->storage->exists($link['path'])) {
+                    $findings[] = new CheckFinding(FindingLevel::Warning, $path->value.':'.($link['line'] ?? '?'), "Link auf „{$link['path']->value}“ – diese Spec gibt es nicht.");
                 }
+            }
+
+            if ($includeUnreviewed && $entry['status'] === 'ungeprueft') {
+                $findings[] = new CheckFinding(FindingLevel::Notice, $path->value, 'Bestandsaufnahme, noch nicht geprüft.');
             }
         }
 
         return $findings;
+    }
+
+    private function kindOf(string $path): ?SpecKind
+    {
+        $extensions = $this->config->extensions();
+
+        return SpecPath::isValid($path, $extensions) ? SpecKind::of(SpecPath::fromString($path, $extensions)) : null;
     }
 
     /**
