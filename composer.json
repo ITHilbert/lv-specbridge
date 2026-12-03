@@ -1,0 +1,47 @@
+{
+    "name": "ithilbert/lv-specbridge",
+    "type": "library",
+    "license": "MIT",
+    "description": "SpecBridge: REST-Schnittstelle für Markdown-Spezifikationen (docs/specs) mit Zuordnung von Laravel-Routen und Aktionen – Gegenstück zur Chrome-Erweiterung chrome-specbridge.",
+    "keywords": ["it-hilbert", "laravel", "specification", "markdown", "chrome-extension"],
+    "authors": [{
+        "name": "Jörg Hilbert",
+        "homepage": "https://www.it-hilbert.com",
+        "role": "Developer"
+    }],
+    "homepage": "https://www.it-hilbert.com",
+    "minimum-stability": "stable",
+    "require": {
+        "php": "^8.2",
+        "illuminate/support": "^12.0 || ^13.0",
+        "illuminate/routing": "^12.0 || ^13.0",
+        "illuminate/http": "^12.0 || ^13.0",
+        "illuminate/console": "^12.0 || ^13.0",
+        "illuminate/filesystem": "^12.0 || ^13.0",
+        "league/commonmark": "^2.6"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^10.0 || ^11.0",
+        "phpunit/phpunit": "^11.5 || ^12.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "ITHilbert\\SpecBridge\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "ITHilbert\\SpecBridge\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "ITHilbert\\SpecBridge\\SpecBridgeServiceProvider"
+            ]
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
